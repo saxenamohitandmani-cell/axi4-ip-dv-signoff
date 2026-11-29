@@ -83,7 +83,7 @@ Run in a Linux container with open-source Yosys 0.33 and the ABC engines. Tabby,
 | Task | Engine | Result |
 |---|---|---|
 | protocol BMC, 20 cycles | `abc bmc3` | **no counterexample** (34 s) |
-| data integrity BMC | `abc bmc3` | **no counterexample up to 11 cycles** (deeper runs are exponential; with Yices on Tabby go to 20+) |
+| data integrity BMC | `abc bmc3` | **no counterexample up to 13 cycles** (deeper runs are exponential; with Yices on Tabby go to 20+) |
 | protocol unbounded proof | `abc pdr` | **proved** (118 s) |
 
 ### Formal findings while building (keep these as lessons)

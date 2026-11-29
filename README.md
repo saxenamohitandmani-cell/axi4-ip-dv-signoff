@@ -64,7 +64,7 @@ The repository was built and checked in a Linux container **without a Questa lic
 | RTL synthesis | Yosys 0.33 | clean, no latches |
 | Smoke TB + protocol checker + white-box SVA | Verilator 5.020 `--timing --assert`, 5 seeds | **PASS**, 622 checks/run |
 | Formal: slave protocol properties | ABC `bmc3`, 20 cycles; then ABC `pdr` | **no CEX; proved unbounded (PDR, 118 s)** |
-| Formal: end-to-end data integrity (symbolic address) | ABC `bmc3` | **no CEX up to 11 cycles** |
+| Formal: end-to-end data integrity (symbolic address) | ABC `bmc3` | **no CEX up to 13 cycles** |
 | Formal: concurrent-SVA flow (Verific) | slang compile only | not run: needs Tabby CAD |
 | UVM environment (agent, env, RAL, 8 sequences, 17 tests) | **slang full elaboration** vs. Accellera UVM | 0 errors. **Not simulated** (no UVM simulator available) |
 | Regression runner + triage | end-to-end with a fake simulator (PASS / FAIL / assertion-only FAIL) | works; 25 failures → 2 clusters |
