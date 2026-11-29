@@ -1,0 +1,10 @@
+{
+  "_comment": "Every waiver: a regex on 'covergroup/coverpoint/bin', WHY it is acceptable, and WHO reviewed it. Waivers are reviewed at every sign-off.",
+  "waivers": [
+    {
+      "match": "cg_timing/cp_outstanding/over",
+      "reason": "Unreachable with OUTSTANDING=4: AWREADY is low when the FIFO holds 4, so when a new AW is accepted at most 3 are buffered + 1 in the write engine = 4 in flight (bin o[4]). 'over' (>4) needs OUTSTANDING>4. Re-review if the parameter changes.",
+      "reviewer": "<your name>"
+    }
+  ]
+}
