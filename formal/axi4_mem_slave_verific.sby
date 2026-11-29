@@ -1,0 +1,53 @@
+# =============================================================================
+# SymbiYosys flow for Tabby CAD Suite (Verific front-end: full SVA support).
+# Proves the SAME concurrent assertions that run in simulation.
+#
+#   sby -f formal/axi4_mem_slave_verific.sby            # all tasks
+#   sby -f formal/axi4_mem_slave_verific.sby prove      # one task
+#
+# Tasks
+#   bmc    : bounded check, 30 cycles (fast first look - finds most bugs)
+#   prove  : unbounded proof (k-induction / PDR)
+#   cover  : every cover property must be REACHABLE (guards against vacuity)
+#
+# Note: a "prove" that passes while "cover" fails means your assumptions
+# removed the behaviour you wanted to check - the proof is vacuous.
+# =============================================================================
+[tasks]
+bmc
+prove
+cover
+
+[options]
+bmc:   mode bmc
+bmc:   depth 30
+prove: mode prove
+cover: mode cover
+cover: depth 40
+
+[engines]
+bmc:   smtbmc yices
+prove: abc pdr
+cover: smtbmc yices
+
+[script]
+verific -sv -I. axi4_mem_pkg.sv axi4_mem_fifo.sv axi4_mem_ram.sv axi4_mem_csr.sv
+verific -sv axi4_mem_wr_ctrl.sv axi4_mem_rd_ctrl.sv axi4_mem_slave.sv
+verific -sv axi4_protocol_checker.sv axi4_mem_slave_sva.sv axi4_mem_slave_bind.sv
+verific -sv axi4_master_assumes.sv axi4_mem_slave_sva_fv.sv
+verific -import -extnets -all axi4_mem_slave_sva_fv
+prep -top axi4_mem_slave_sva_fv
+
+[files]
+../rtl/axi4_mem_pkg.sv
+../rtl/axi4_mem_fifo.sv
+../rtl/axi4_mem_ram.sv
+../rtl/axi4_mem_csr.sv
+../rtl/axi4_mem_wr_ctrl.sv
+../rtl/axi4_mem_rd_ctrl.sv
+../rtl/axi4_mem_slave.sv
+../sva/axi4_protocol_checker.sv
+../sva/axi4_mem_slave_sva.sv
+../sva/axi4_mem_slave_bind.sv
+axi4_master_assumes.sv
+axi4_mem_slave_sva_fv.sv

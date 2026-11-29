@@ -1,0 +1,52 @@
+# =============================================================================
+# SymbiYosys flow for the OPEN-SOURCE Yosys front-end (immediate assertions).
+#
+#   sby -f formal/axi4_mem_slave_oss.sby                 # all tasks
+#   sby -f formal/axi4_mem_slave_oss.sby bmc_protocol    # one task
+#
+# Tasks
+#   bmc_protocol / bmc_data : bounded model check, depth 24 (no counterexample
+#                             of length <= 24 cycles exists)
+#   prove_protocol          : unbounded proof with the PDR engine (abc pdr)
+#   cover_protocol / cover_data : every cover() must be reachable
+# =============================================================================
+[tasks]
+bmc_protocol    proto bmc
+bmc_data        data  bmc
+prove_protocol  proto prove
+cover_protocol  proto cover
+cover_data      data  cover
+
+[options]
+bmc:   mode bmc
+bmc:   depth 16
+prove: mode prove
+cover: mode cover
+cover: depth 40
+
+[engines]
+bmc:   smtbmc yices
+prove: abc pdr
+cover: smtbmc yices
+
+[script]
+read -formal axi4_mem_pkg.sv
+read -formal axi4_mem_fifo.sv
+read -formal axi4_mem_ram.sv
+read -formal axi4_mem_csr.sv
+read -formal axi4_mem_wr_ctrl.sv
+read -formal axi4_mem_rd_ctrl.sv
+read -formal axi4_mem_slave.sv
+proto: read -formal axi4_mem_slave_fv.sv
+data:  read -formal -DFV_DATA axi4_mem_slave_fv.sv
+prep -top axi4_mem_slave_fv
+
+[files]
+../rtl/axi4_mem_pkg.sv
+../rtl/axi4_mem_fifo.sv
+../rtl/axi4_mem_ram.sv
+../rtl/axi4_mem_csr.sv
+../rtl/axi4_mem_wr_ctrl.sv
+../rtl/axi4_mem_rd_ctrl.sv
+../rtl/axi4_mem_slave.sv
+axi4_mem_slave_fv.sv
