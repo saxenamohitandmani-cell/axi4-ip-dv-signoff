@@ -1,0 +1,11 @@
+--- a/rtl/axi4_mem_pkg.sv
++++ b/rtl/axi4_mem_pkg.sv
+@@ -74,7 +74,7 @@
+     incr      = aligned + nbytes;
+     // (len+1) << size == bytes in the burst; a shift is much cheaper than a
+     // multiplier (in silicon AND for formal tools)
+-    wrap_mask = (({24'd0, len} + 32'd1) << size) - 32'd1;
++    wrap_mask = (({24'd0, len}) << size) - 32'd1;
+     case (burst)
+       BURST_FIXED: next_beat_addr = addr;
+       BURST_WRAP : next_beat_addr = (addr & ~wrap_mask) | (incr & wrap_mask);

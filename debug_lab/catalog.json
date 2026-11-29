@@ -1,0 +1,21 @@
+{
+  "_comment": "Symptom-level hints only. Answers live in solutions/bugNN.md. 'run' is the cheapest thing that exposes the bug.",
+  "bugs": [
+    {"id": "01", "area": "RTL", "level": "easy",   "run": "make smoke / axi4_wrap_test",     "hint": "Data read back after some bursts is not what was written."},
+    {"id": "02", "area": "RTL", "level": "easy",   "run": "make smoke / axi4_rand_test",     "hint": "The master sees a burst end at the wrong time."},
+    {"id": "03", "area": "RTL", "level": "easy",   "run": "make smoke / axi4_narrow_test",   "hint": "Only some byte lanes come back corrupted."},
+    {"id": "04", "area": "RTL", "level": "medium", "run": "make smoke / axi4_outstanding_test","hint": "Fine with one write at a time; wrong with several in flight."},
+    {"id": "05", "area": "RTL", "level": "medium", "run": "make smoke / axi4_backpressure_test","hint": "Fails only when the master is slow to accept read data."},
+    {"id": "06", "area": "RTL", "level": "easy",   "run": "make smoke / axi4_fixed_test",    "hint": "One burst type writes to more addresses than it should."},
+    {"id": "07", "area": "RTL", "level": "hard",   "run": "make smoke / axi4_outstanding_test","hint": "Heavy address traffic loses transactions (or hangs)."},
+    {"id": "08", "area": "RTL", "level": "easy",   "run": "make smoke / axi4_csr_test",      "hint": "A status bit does not clear the way software expects."},
+    {"id": "09", "area": "RTL", "level": "hard",   "run": "axi4_stress_test, several seeds", "hint": "Smoke passes. A counter is occasionally off by one after a clear."},
+    {"id": "10", "area": "RTL", "level": "easy",   "run": "make smoke / axi4_err_test",      "hint": "One kind of error response is reported as another."},
+    {"id": "11", "area": "RTL", "level": "medium", "run": "make smoke / axi4_narrow_test",   "hint": "Full-width traffic is fine; byte/halfword bursts are not."},
+    {"id": "12", "area": "TB",  "level": "medium", "run": "axi4_backpressure_test",          "hint": "Scoreboard reports write-data mismatches but the waveform looks right."},
+    {"id": "13", "area": "TB",  "level": "easy",   "run": "axi4_smoke_test",                 "hint": "Protocol checker fires on the MASTER side."},
+    {"id": "14", "area": "TB",  "level": "easy",   "run": "axi4_rand_test",                  "hint": "The test dies before any traffic."},
+    {"id": "15", "area": "RTL", "level": "medium", "run": "axi4_smoke_test on QUESTA",       "hint": "Passes in Verilator, fails in Questa right after reset."},
+    {"id": "16", "area": "TB",  "level": "hard",   "run": "axi4_wrap_test",                  "hint": "Scoreboard says the DUT is wrong. Is it?"}
+  ]
+}

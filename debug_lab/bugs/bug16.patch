@@ -1,0 +1,11 @@
+--- a/tb/uvm/env/axi4_ref_model.svh
++++ b/tb/uvm/env/axi4_ref_model.svh
+@@ -42,7 +42,7 @@
+   if (t.burst == AXI4_BURST_RSVD)                          return CAUSE_BURST_TYPE;
+   if (t.size > 2)                                          return CAUSE_SIZE;
+   if (t.burst == AXI4_WRAP && !(t.len inside {1, 3, 7, 15})) return CAUSE_WRAP_LEN;
+-  if (t.burst == AXI4_WRAP && (t.addr % nbytes) != 0)      return CAUSE_WRAP_ALIGN;
++  if (t.burst == AXI4_WRAP && (t.addr % 4) != 0)           return CAUSE_WRAP_ALIGN;
+   if (in_csr && (t.len != 0 || t.size != 2 || t.addr[1:0] != 2'b00)) return CAUSE_CSR_SHAPE;
+   if (in_csr && !(t.addr[11:0] inside {CSR_OFF_ID, CSR_OFF_CTRL, CSR_OFF_STATUS,
+                                       CSR_OFF_WR_CNT, CSR_OFF_RD_CNT, CSR_OFF_SCRATCH}))

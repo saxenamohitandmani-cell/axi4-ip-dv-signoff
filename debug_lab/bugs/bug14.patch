@@ -1,0 +1,11 @@
+--- a/tb/uvm/seq/axi4_base_seq.svh
++++ b/tb/uvm/seq/axi4_base_seq.svh
+@@ -106,7 +106,7 @@
+                       [8'd4:8'd15] := local::knobs.w_len_5_16, [8'd16:8'd63] := local::knobs.w_len_17_64,
+                       [8'd64:8'd255] := local::knobs.w_len_65_256};
+           (burst == AXI4_INCR && !local::unal) -> (addr & ((32'd1 << size) - 32'd1)) == 32'd0;
+-          id <= local::knobs.id_max;
++          id > local::knobs.id_max;
+           rand_strb == local::rstrb;
+           w_first   == local::wfirst;
+         })

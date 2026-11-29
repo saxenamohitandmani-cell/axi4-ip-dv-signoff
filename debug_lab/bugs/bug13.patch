@@ -1,0 +1,10 @@
+--- a/tb/uvm/agent/axi4_driver.svh
++++ b/tb/uvm/agent/axi4_driver.svh
+@@ -95,7 +95,6 @@
+       vif.drv_cb.awqos   <= it.qos;
+       vif.drv_cb.awvalid <= 1'b1;
+       @(vif.drv_cb);
+-      while (vif.drv_cb.awready !== 1'b1) @(vif.drv_cb);
+       vif.drv_cb.awvalid <= 1'b0;
+       it.drv_aw_sent = 1'b1;
+     end

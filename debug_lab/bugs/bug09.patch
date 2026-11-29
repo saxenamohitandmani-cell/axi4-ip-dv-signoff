@@ -1,0 +1,13 @@
+--- a/rtl/axi4_mem_csr.sv
++++ b/rtl/axi4_mem_csr.sv
+@@ -81,8 +81,8 @@
+       // Counters: clear has priority over increment
+       if (cnt_clr)       wr_cnt_q <= '0;
+       else if (ev_wr_ok) wr_cnt_q <= wr_cnt_q + 32'd1;
+-      if (cnt_clr)       rd_cnt_q <= '0;
+-      else if (ev_rd_ok) rd_cnt_q <= rd_cnt_q + 32'd1;
++      if (ev_rd_ok)      rd_cnt_q <= rd_cnt_q + 32'd1;
++      else if (cnt_clr)  rd_cnt_q <= '0;
+ 
+       // SCRATCH
+       if (wr_scratch) scratch_q <= apply_strb(scratch_q, wdata, wstrb);

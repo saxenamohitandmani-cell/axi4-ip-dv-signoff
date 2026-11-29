@@ -1,0 +1,10 @@
+--- a/rtl/axi4_mem_rd_ctrl.sv
++++ b/rtl/axi4_mem_rd_ctrl.sv
+@@ -107,7 +107,6 @@
+       cause_q  <= axi4_mem_pkg::CAUSE_NONE;
+       is_mem_q <= 1'b0;
+       is_csr_q <= 1'b0;
+-      rvalid_q <= 1'b0;
+       rdata_q  <= '0;
+       rresp_q  <= axi4_mem_pkg::RESP_OKAY;
+       rlast_q  <= 1'b0;
