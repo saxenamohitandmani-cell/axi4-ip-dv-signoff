@@ -1,0 +1,48 @@
+# License-free quality gates on every push (no Questa on GitHub runners).
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  rtl-and-smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Verilator / Yosys
+        run: sudo apt-get update && sudo apt-get install -y verilator yosys
+      - name: Lint (Verilator -Wall)
+        run: make lint
+      - name: Synthesis (Yosys)
+        run: make synth
+      - name: Smoke test with all assertions (3 seeds)
+        run: |
+          make smoke SEED=1
+          make smoke SEED=7
+          make smoke SEED=1234
+
+  uvm-compile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install slang + fetch UVM
+        run: |
+          pip install pyslang==12.2.0
+          git clone --depth 1 https://github.com/accellera-official/uvm-core.git /tmp/uvm-core
+      - name: Full SV/UVM elaboration (slang)
+        run: make sv_check UVM_SRC=/tmp/uvm-core/src
+
+  tooling:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: AI tooling self-tests
+        run: make ai_selftest
+      - name: Regression runner dry run
+        run: python3 scripts/regress.py --suite nightly --dry-run --no-compile --out /tmp/regress_out > /dev/null

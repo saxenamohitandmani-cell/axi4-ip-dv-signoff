@@ -1,0 +1,130 @@
+{
+  "_comment": "Regression definition. 'seeds': N random seeds, or 'seed_list': [...] for fixed ones. Suites may 'include' other suites.",
+  "defaults": {
+    "timeout_s": 1800,
+    "plusargs": "+UVM_NO_RELNOTES"
+  },
+  "simulator": {
+    "_comment": "Questa. {placeholders} are filled by scripts/regress.py. cwd is where 'make compile' left the work library.",
+    "cwd": "sim_out",
+    "top": "tb_top_opt",
+    "run": "vsim -c {top} -sv_seed {seed} +UVM_TESTNAME={test} +UVM_VERBOSITY={verb} {cov_flag} -l {rundir}/sim.log -wlf {rundir}/vsim.wlf -do \"{do}\" {plusargs}",
+    "cov_flag": "-coverage",
+    "do_cov": "coverage save -onexit {rundir}/cov.ucdb; run -all; quit -f",
+    "do_nocov": "run -all; quit -f",
+    "cov_merge": [
+      "vcover merge -out {merged} -inputs {list}",
+      "vcover report -summary {merged} -output {outdir}/cov_summary.txt",
+      "vcover report -details -cvg {merged} -output {outdir}/cov_functional.txt",
+      "vcover report -details -assert -directive {merged} -output {outdir}/cov_assert.txt",
+      "vcover report -html -output {outdir}/cov_html {merged}"
+    ]
+  },
+  "suites": {
+    "smoke": [
+      {
+        "test": "axi4_smoke_test",
+        "seeds": 2
+      },
+      {
+        "test": "axi4_csr_hw_reset_test",
+        "seeds": 1
+      },
+      {
+        "test": "axi4_rand_test",
+        "seeds": 2,
+        "plusargs": "+KNOB_NUM_TXN=100"
+      }
+    ],
+    "nightly": [
+      {
+        "include": "smoke"
+      },
+      {
+        "test": "axi4_rand_test",
+        "seeds": 10
+      },
+      {
+        "test": "axi4_wrap_test",
+        "seeds": 5
+      },
+      {
+        "test": "axi4_fixed_test",
+        "seeds": 3
+      },
+      {
+        "test": "axi4_narrow_test",
+        "seeds": 5
+      },
+      {
+        "test": "axi4_long_burst_test",
+        "seeds": 3
+      },
+      {
+        "test": "axi4_backpressure_test",
+        "seeds": 5
+      },
+      {
+        "test": "axi4_collision_test",
+        "seeds": 5
+      },
+      {
+        "test": "axi4_corner_test",
+        "seeds": 2
+      },
+      {
+        "test": "axi4_err_test",
+        "seeds": 3
+      },
+      {
+        "test": "axi4_outstanding_test",
+        "seeds": 3
+      },
+      {
+        "test": "axi4_wr_protect_test",
+        "seeds": 3
+      },
+      {
+        "test": "axi4_csr_test",
+        "seeds": 3
+      },
+      {
+        "test": "axi4_csr_bit_bash_test",
+        "seeds": 1
+      },
+      {
+        "test": "axi4_mem_walk_test",
+        "seeds": 1
+      }
+    ],
+    "full": [
+      {
+        "include": "nightly"
+      },
+      {
+        "test": "axi4_stress_test",
+        "seeds": 10,
+        "timeout_s": 3600
+      },
+      {
+        "test": "axi4_rand_test",
+        "seeds": 30,
+        "plusargs": "+KNOB_NUM_TXN=1000"
+      }
+    ],
+    "cdg": [
+      {
+        "test": "axi4_rand_test",
+        "seeds": 8
+      },
+      {
+        "test": "axi4_backpressure_test",
+        "seeds": 2
+      },
+      {
+        "test": "axi4_narrow_test",
+        "seeds": 2
+      }
+    ]
+  }
+}
