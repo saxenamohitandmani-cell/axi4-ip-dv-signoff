@@ -1,0 +1,25 @@
+# simulation / regression output
+sim_out/
+regress_out/
+work/
+transcript
+*.wlf
+*.vcd
+*.ucdb
+vsim_stacktrace.vstf
+# formal output
+formal/axi4_mem_slave_oss_*/
+formal/axi4_mem_slave_verific_*/
+# debug lab state
+debug_lab/.active_bug
+# AI tool outputs
+ai/out/
+llm_prompt.txt
+*_prompt*.txt
+cov_advisor_llm.md
+triage.md
+# python
+__pycache__/
+*.pyc
+# signoff report is generated
+signoff/SIGNOFF_REPORT.md
