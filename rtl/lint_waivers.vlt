@@ -1,0 +1,11 @@
+`verilator_config
+// -----------------------------------------------------------------------------
+// Lint waivers. Every waiver must have a reason - reviewers check this file
+// during sign-off (docs/10_signoff.md).
+// -----------------------------------------------------------------------------
+// Package constants are a shared vocabulary; not every module uses all of them.
+lint_off -rule UNUSEDPARAM  -file "*/axi4_mem_pkg.sv"
+// Generic helper functions take full-width arguments; only some bits matter.
+lint_off -rule UNUSEDSIGNAL -file "*/axi4_mem_pkg.sv"
+// FIFO occupancy is only observed by white-box assertions / coverage (bind).
+lint_off -rule UNUSEDSIGNAL -file "*/axi4_mem_slave.sv" -match "*_count*"
