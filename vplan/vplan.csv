@@ -1,0 +1,32 @@
+id,feature,spec_ref,description,check,coverage,test,priority
+VP-HS-01,AW/W/AR handshake,3.2,Master payload stable until READY (TB driver self-check),AXI_AW_STABLE AXI_W_STABLE AXI_AR_STABLE,COV_AW_BACKPRESSURE COV_AR_BACKPRESSURE,axi4_outstanding_test,P1
+VP-HS-02,B/R handshake,3.2,Slave holds BVALID/RVALID and payload until READY,AXI_B_STABLE AXI_R_STABLE (sim + formal),COV_B_STALL COV_R_STALL cg_timing.cp_resp_stall,axi4_backpressure_test,P1
+VP-HS-03,AxREADY independent of AxVALID,3.2,AWREADY/ARREADY = FIFO not full,WB_AW_READY_IFF_NOT_FULL WB_AR_READY_IFF_NOT_FULL,WB_COV_AW_FULL_PUSH,axi4_outstanding_test,P1
+VP-HS-04,W before AW,3.2,Master may present W first; slave waits,AXI_W_LAST + scoreboard,COV_W_BEFORE_AW cg_timing.cp_w_first,axi4_backpressure_test,P2
+VP-ORD-01,Write response ordering,3.2,One B per burst after all its W beats; BID = AWID in order,AXI_B_AFTER_W AXI_B_ID + scoreboard,cg_timing.cp_outstanding,axi4_outstanding_test,P1
+VP-ORD-02,Read data ordering,3.2,ARLEN+1 beats; RLAST on last; RID in order,AXI_R_AFTER_AR AXI_R_ID AXI_R_LAST MON_R,cg_legal.cp_len,axi4_rand_test,P1
+VP-ORD-03,Outstanding depth,3.8,OUTSTANDING requests buffered then back-pressure,WB_AW_COUNT_RANGE WB_AR_COUNT_RANGE,WB_COV_AW_FIFO_FULL WB_COV_AR_FIFO_FULL,axi4_outstanding_test,P1
+VP-BURST-01,INCR bursts,3.3,1..256 beats all sizes,scoreboard data,cg_legal.x_burst_len cg_legal.x_dir_burst_size,axi4_rand_test axi4_long_burst_test,P1
+VP-BURST-02,WRAP bursts,3.3,2/4/8/16 beats; wrap at window boundary,scoreboard data + formal FV_DATA,cg_legal.x_burst_len cg_addr.cp_wrap_pos,axi4_wrap_test axi4_corner_test,P1
+VP-BURST-03,FIXED bursts,3.3,1..16 beats same address,scoreboard data,cg_legal.x_burst_len,axi4_fixed_test,P1
+VP-SIZE-01,Narrow transfers,3.3,size 1 and 2 byte; correct lanes,scoreboard per-lane check,cg_legal.cp_size cg_strb.cp_size,axi4_narrow_test,P1
+VP-ADDR-01,Unaligned INCR,3.3,first beat unaligned at each offset,scoreboard,cg_addr.cp_unaligned cg_addr.cp_offset,axi4_narrow_test axi4_corner_test,P1
+VP-ADDR-02,4 KB boundary,3.3,INCR ending exactly at 4 KB boundary,scoreboard + AXI_AW_4K/AXI_AR_4K on stimulus,cg_addr.cp_ends_4k,axi4_corner_test,P2
+VP-ADDR-03,Memory edges,3.4,first and last 64 bytes of SRAM,scoreboard,cg_addr.cp_low cg_addr.cp_high,axi4_corner_test,P2
+VP-STRB-01,Write strobes,3.3,all strobe patterns incl. zero,scoreboard,cg_strb.cp_strb,axi4_narrow_test axi4_corner_test,P1
+VP-DATA-01,Data integrity,3.6,every byte read = last value written (window rule),scoreboard history window + formal FV_DATA,cg_hazard (exact / old_or_new),all,P1
+VP-DATA-02,Read/write collision,3.6,overlapping R/W to same bytes,scoreboard window,cg_hazard.old_or_new WB_COV_RW_SAME_WORD COV_RW_SAME_CYCLE,axi4_collision_test,P1
+VP-ERR-01,Decode error,3.5 #1,DECERR for unmapped addresses; reads return 0,scoreboard + WB_ERR_RDATA_ZERO,cg_err.x_dir_cause(CAUSE_DECODE),axi4_err_test,P1
+VP-ERR-02,Illegal burst encodings,3.5 #2-5,SLVERR for reserved burst / size / wrap len / wrap align,scoreboard + WB_*RESP_MATCHES_CAUSE,cg_err.x_dir_cause,axi4_err_test,P1
+VP-ERR-03,Illegal CSR access,3.5 #6-7,SLVERR for CSR bursts / narrow / unmapped,scoreboard,cg_err.x_dir_cause,axi4_err_test,P1
+VP-ERR-04,Write protect,3.5 #8 5,SLVERR + no memory update while WR_PROTECT,scoreboard + WB_NO_MEM_WRITE_WHEN_PROTECTED,cg_err(CAUSE_WR_PROTECT) WB_COV_PROTECT_ERR,axi4_wr_protect_test,P1
+VP-ERR-05,No EXOKAY,3.5,EXOKAY never returned,AXI_B_NO_EXOKAY AXI_R_NO_EXOKAY,-,all,P2
+VP-ERR-06,Recovery after errors,3.5,normal traffic works after any error,scoreboard,-,axi4_err_test,P1
+VP-CSR-01,Reset values,5,all registers at reset,uvm_reg_hw_reset_seq,cg_csr.x_dir_reg,axi4_csr_hw_reset_test,P1
+VP-CSR-02,RW/RO access,5,SCRATCH bit bash; ID read-only,uvm_reg_bit_bash_seq + mirror,cg_csr.x_dir_reg,axi4_csr_bit_bash_test axi4_csr_test,P1
+VP-CSR-03,STATUS W1C + sticky,5,set by HW; W1C per bit; HW set wins,axi4_csr_counters_seq vs scoreboard model,cg_csr.cp_status_w1c,axi4_csr_test,P1
+VP-CSR-04,Counters + CNT_CLR,5,count OKAY SRAM bursts; clear wins over increment,axi4_csr_counters_seq + WB_WR_CNT_STEP WB_RD_CNT_STEP WB_CNT_CLR_PRIORITY,cg_csr.cp_ctrl_wr WB_COV_CLR_WITH_INCR,axi4_csr_test axi4_stress_test,P1
+VP-CSR-05,SRAM via RAL,3.4,uvm_mem walk over every word,uvm_mem_walk_seq,-,axi4_mem_walk_test,P2
+VP-RST-01,Reset behaviour,4,BVALID/RVALID low after reset; X-free control,AXI_RST_SLAVE_VALID AXI_X_VALIDS AXI_X_B AXI_X_R,-,all (Questa 4-state),P1
+VP-LIVE-01,No deadlock,3.2,every request answered within MAX_WAIT cycles,AXI_LIVE_* (sim) ; liveness w/ fairness (formal exercise),-,all,P1
+VP-ID-01,ID range,3.1,min and max IDs,scoreboard,cg_legal.cp_id,axi4_rand_test axi4_corner_test,P2
