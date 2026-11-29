@@ -1,0 +1,42 @@
+# SYNTHETIC EXAMPLE - hand-written in the layout of 'vcover report -details -cvg'
+# so ai/cov_advisor.py can be tried without a license. Numbers are made up.
+#
+# Covergroup                                             Metric       Goal       Bins    Status
+#
+#  TYPE /axi4_env_pkg/axi4_coverage/cg_legal             86.20%        100          -    Uncovered
+#     covered/total bins:                                    50         58          -
+#     Coverpoint cp_len                                  77.77%        100          -    Uncovered
+#         covered/total bins:                                 7          9          -
+#         bin len1                                          412          1          -    Covered
+#         bin len2                                          120          1          -    Covered
+#         bin len4                                           98          1          -    Covered
+#         bin len8                                           77          1          -    Covered
+#         bin len16                                          31          1          -    Covered
+#         bin len_other                                     380          1          -    Covered
+#         bin len17_64                                      150          1          -    Covered
+#         bin len65_255                                       0          1          -    ZERO
+#         bin len256                                          0          1          -    ZERO
+#     Cross x_burst_len                                  90.00%        100          -    Uncovered
+#         bin <wrap,len16>                                    0          1          -    ZERO
+#         bin <incr,len256>                                   0          1          -    ZERO
+#
+#  TYPE /axi4_env_pkg/axi4_coverage/cg_addr              80.00%        100          -    Uncovered
+#     Coverpoint cp_ends_4k                              50.00%        100          -    Uncovered
+#         bin no                                           1500          1          -    Covered
+#         bin yes                                             0          1          -    ZERO
+#
+#  TYPE /axi4_env_pkg/axi4_coverage/cg_timing            83.33%        100          -    Uncovered
+#     Coverpoint cp_outstanding                          66.66%        100          -    Uncovered
+#         bin o[0]                                          900          1          -    Covered
+#         bin o[1]                                          300          1          -    Covered
+#         bin o[2]                                           80          1          -    Covered
+#         bin o[3]                                           12          1          -    Covered
+#         bin o[4]                                            0          1          -    ZERO
+#         bin over                                            0          1          -    ZERO
+#     Coverpoint cp_w_first                              50.00%        100          -    Uncovered
+#         bin no                                           1200          1          -    Covered
+#         bin yes                                             0          1          -    ZERO
+#
+#  TYPE /axi4_env_pkg/axi4_coverage/cg_err               88.88%        100          -    Uncovered
+#     Coverpoint cp_cause                                88.88%        100          -    Uncovered
+#         bin auto[CAUSE_WR_PROTECT]                          0          1          -    ZERO

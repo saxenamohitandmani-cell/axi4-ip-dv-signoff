@@ -1,0 +1,44 @@
+{
+  "_comment": "Coverage hole (regex on 'covergroup/coverpoint/bin') -> knob changes. 'mul' multiplies a weight, 'add' adds to a percentage. 'test' = a directed test that targets the hole. Edit this file as you learn - it IS the coverage-closure knowledge of the team.",
+  "rules": [
+    {"match": "cg_legal/.*len256|cg_legal/.*len65_255", "mul": {"W_LEN_65_256": 3.0, "W_INCR": 1.5}, "test": "axi4_long_burst_test"},
+    {"match": "cg_legal/.*len17_64",                    "mul": {"W_LEN_17_64": 2.0}},
+    {"match": "cg_legal/.*len1\\b",                     "mul": {"W_LEN_1": 2.0}},
+    {"match": "cg_legal/.*(len2|len4)\\b",              "mul": {"W_LEN_2_4": 2.0}},
+    {"match": "cg_legal/.*(len8|len16|len_other)",      "mul": {"W_LEN_5_16": 2.0}},
+    {"match": "cg_legal/.*wrap",                        "mul": {"W_WRAP": 2.0}, "test": "axi4_wrap_test"},
+    {"match": "cg_legal/.*fixed",                       "mul": {"W_FIXED": 2.0}, "test": "axi4_fixed_test"},
+    {"match": "cg_legal/.*\\bb1\\b",                     "mul": {"W_SIZE0": 2.0}, "test": "axi4_narrow_test"},
+    {"match": "cg_legal/.*\\bb2\\b",                     "mul": {"W_SIZE1": 2.0}, "test": "axi4_narrow_test"},
+    {"match": "cg_legal/cp_id",                         "add": {"ID_MAX": 15}},
+    {"match": "cg_addr/.*unaligned|cg_addr/cp_offset",  "add": {"UNALIGNED_PCT": 20}, "test": "axi4_narrow_test"},
+    {"match": "cg_addr/cp_wrap_pos|cg_addr/x_dir_wrap", "mul": {"W_WRAP": 2.0}, "test": "axi4_corner_test"},
+    {"match": "cg_addr/cp_ends_4k|cg_addr/cp_high|cg_addr/cp_low", "test": "axi4_corner_test"},
+    {"match": "cg_strb",                                "add": {"RAND_STRB_PCT": 25}, "test": "axi4_narrow_test"},
+    {"match": "cg_timing/.*resp_stall.*long_",          "add": {"BREADY_STALL_PCT": 25, "RREADY_STALL_PCT": 25}, "test": "axi4_backpressure_test"},
+    {"match": "cg_timing/.*addr_wait",                  "add": {"BREADY_STALL_PCT": 20, "RREADY_STALL_PCT": 20}, "mul": {"MAX_OUTSTANDING": 2.0}, "test": "axi4_outstanding_test"},
+    {"match": "cg_timing/.*outst",                      "mul": {"MAX_OUTSTANDING": 2.0}, "add": {"BREADY_STALL_PCT": 20}, "test": "axi4_outstanding_test"},
+    {"match": "cg_timing/cp_w_first",                   "add": {"W_FIRST_PCT": 25}},
+    {"match": "cg_timing/cp_overlap",                   "add": {"HOT_PCT": 10}},
+    {"match": "cg_hazard",                              "add": {"HOT_PCT": 40}, "test": "axi4_collision_test"},
+    {"match": "cg_err",                                 "test": "axi4_err_test"},
+    {"match": "cg_csr/.*(status|ctrl|clr)",             "test": "axi4_csr_test"},
+    {"match": "cg_csr",                                 "test": "axi4_csr_test"}
+  ],
+  "limits": {
+    "W_*": [0, 1000],
+    "*_PCT": [0, 90],
+    "BREADY_STALL_PCT": [0, 85],
+    "RREADY_STALL_PCT": [0, 85],
+    "MAX_OUTSTANDING": [1, 32],
+    "ID_MAX": [0, 15],
+    "NUM_TXN": [10, 5000]
+  },
+  "defaults": {
+    "NUM_TXN": 200, "WR_PCT": 50, "W_FIXED": 15, "W_INCR": 60, "W_WRAP": 25,
+    "W_SIZE0": 20, "W_SIZE1": 20, "W_SIZE2": 60,
+    "W_LEN_1": 15, "W_LEN_2_4": 25, "W_LEN_5_16": 35, "W_LEN_17_64": 18, "W_LEN_65_256": 7,
+    "UNALIGNED_PCT": 20, "RAND_STRB_PCT": 20, "W_FIRST_PCT": 10, "HOT_PCT": 0,
+    "MAX_DELAY": 3, "ID_MAX": 15, "BREADY_STALL_PCT": 20, "RREADY_STALL_PCT": 20, "MAX_OUTSTANDING": 8
+  }
+}
