@@ -68,6 +68,8 @@ These were not planted. They happened.
    *Lesson:* verify a fix with evidence, not with belief.
 3. **Formal "bug" that was a harness bug.** The data-integrity BMC failed at cycle 9. The trace showed a burst running past the end of the 32-byte formal memory and aliasing to word 0, and the harness did not model aliasing. The DUT was correct per spec. *Lesson:* every counterexample is a design bug, a checker bug or a missing assumption; the spec decides which.
 
+4. **Questa bring-up, first run: `vopt-7061`.** The TB zero-fills the RAM through the hierarchy (`dut.u_ram.mem[i] = 0`), but the RAM array was written in an `always_ff`, and SystemVerilog forbids any other process from writing such a variable. Verilator accepted it; Questa did not. *Fix:* the RAM array uses a plain `always @(posedge clk)`, which is the usual style for memory models that testbenches preload or backdoor-access. *Lesson:* tools differ in how strictly they enforce the LRM, so run the strictest one (here Questa) early.
+
 Plus one assertion bug: `WB_RD_CNT_STEP` accepted both "+1" and "clear" when both happened together. That meant debug-lab bug 09 could never be caught. `WB_CNT_CLR_PRIORITY` was added. *Lesson:* review assertions like code.
 
 ## 5. Debug lab

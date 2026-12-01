@@ -27,7 +27,11 @@ module axi4_mem_ram #(
 
   logic [31:0] mem [2**WORD_ADDR_W];
 
-  always_ff @(posedge clk) begin
+  // Plain 'always' (not always_ff) on purpose: SystemVerilog forbids any other
+  // process from writing a variable that an always_ff writes, and testbenches
+  // preload / backdoor-access RAM arrays (tb_top zero-fill, RAL peek/poke).
+  // Questa enforces this as error vopt-7061. Synthesis result is identical.
+  always @(posedge clk) begin
     if (we) begin
       if (wbe[0]) mem[waddr][ 7: 0] <= wdata[ 7: 0];
       if (wbe[1]) mem[waddr][15: 8] <= wdata[15: 8];
