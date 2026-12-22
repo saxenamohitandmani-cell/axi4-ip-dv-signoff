@@ -23,3 +23,6 @@ __pycache__/
 *.pyc
 # signoff report is generated
 signoff/SIGNOFF_REPORT.md
+
+# Personal RTL exercises and lab notes
+/practice/

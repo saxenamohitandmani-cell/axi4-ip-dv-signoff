@@ -1,104 +1,55 @@
-# AXI4 Memory Slave IP: from spec to sign-off
+# Digital design & verification · SystemVerilog portfolio
 
-An AXI4 (full) slave IP taken through **every phase of an industrial design-verification flow**: specification, verification plan, synthesizable RTL, SystemVerilog assertions, formal verification, a UVM environment for Questa (with RAL), functional and code coverage, a parallel regression with triage, a **debug lab of 16 injected bugs**, **AI-assisted triage and coverage closure**, and a sign-off checklist.
+[Start here](learning/README.md) · [Write your first RTL](learning/design/README.md) · [Debug a failure](learning/verification.md) · [Interview practice](learning/interview.md) · [AXI4 project](AXI4.md)
 
-```
-            +-------------------------- axi4_mem_slave ---------------------------+
- AW ------->| [AW FIFO] --> wr_ctrl ----+--> SRAM (4 KB, byte enables)           |
- W  ------->|                 |         +--> CSR  (ID, CTRL, STATUS, counters)   |
- B  <-------|  <--------------+                                                  |
- AR ------->| [AR FIFO] --> rd_ctrl <---+--- SRAM / CSR                          |
- R  <-------|  <--------------+                                                  |
-            +---------------------------------------------------------------------+
-  INCR / WRAP / FIXED, 1-256 beats, narrow + unaligned, WSTRB, IDs,
-  outstanding transactions, DECERR / SLVERR rules, write-protect, sticky status
-```
+Four hardware projects explore how to design a circuit, test its contract and explain the evidence. The [RTL workbook](learning/design/README.md) begins with an eight-bit parity circuit and ends with a packet state machine. Each project connects a design decision to a failure you can reproduce.
 
-## Phases → where to look
-
-| # | Phase | Main files | Doc |
+| Project | RTL focus | Verification focus | Run from the root |
 |---|---|---|---|
-| 0 | Learning path | - | [docs/00](docs/00_learning_path.md) |
-| 1 | Specification | - | [docs/01](docs/01_spec.md) |
-| 2 | Verification plan | `vplan/vplan.csv` (31 rows) | [docs/02](docs/02_verification_plan.md) |
-| 3 | RTL | `rtl/` | [docs/03](docs/03_rtl_design.md) |
-| 4 | Assertions + formal | `sva/`, `formal/` | [docs/04](docs/04_assertions_formal.md) |
-| 5 | UVM environment | `tb/uvm/` (agent, env, RAL, 8 sequences, 17 tests) | [docs/05](docs/05_uvm_environment.md) |
-| 6 | Coverage | `tb/uvm/env/axi4_coverage.svh` | [docs/06](docs/06_functional_coverage.md) |
-| 7 | Regression | `scripts/regress.py`, `regression/` | [docs/07](docs/07_regression.md) |
-| 8 | Debug | `debug_lab/` (16 bugs + solutions) | [docs/08](docs/08_debug_methodology.md) |
-| 9 | AI acceleration | `ai/` | [docs/09](docs/09_ai_acceleration.md) |
-| 10 | Sign-off | `signoff/`, `scripts/signoff_report.py` | [docs/10](docs/10_signoff.md) |
+| [01 · SECDED codec](projects/secded/README.md) | 32-bit memory protection, parity networks and syndrome decoding | Fault injection, constrained randomization and symbolic proof | `make secded` |
+| [02 · AXI4-Stream packet mux](projects/axis_packet_mux/README.md) | Four sources, buffering, packet ownership and round-robin priority | SystemVerilog queues, backpressure, SVA and fairness | `make axis_packet_mux` |
+| [03 · Asynchronous FIFO](projects/async_fifo/README.md) | Gray pointers, resets and clock-domain crossing | Multi-clock stimulus, C++ scoreboard and assertions | `make async_fifo` |
+| [04 · AXI4 memory slave](AXI4.md) | Burst addressing, RAM, registers and outstanding transactions | UVM, RAL, coverage, formal, regression and 16 debug cases | `make smoke` |
 
-## Quick start
+## Try one experiment
+
+With Verilator 5, GNU Make and a C++ compiler installed, run the following from the repository root. The [setup guide](learning/README.md) includes installation and waveform instructions.
 
 ```bash
-# license-free (Verilator / Yosys / slang)
-make lint                                   # Verilator -Wall
-make smoke                                  # directed TB + all assertions
-make synth                                  # Yosys
-make sv_check UVM_SRC=<uvm-core>/src        # full UVM elaboration with slang
-
-# Questa
-make sim TEST=axi4_smoke_test SEED=1
-make sim TEST=axi4_rand_test SEED=42 COV=1 PLUSARGS="+KNOB_NUM_TXN=1000"
-make gui TEST=axi4_err_test
-make regress SUITE=nightly JOBS=8 COV=1
-python3 ai/triage.py regress_out/latest/results.json
-
-# formal (Tabby CAD / SymbiYosys)
-sby -f formal/axi4_mem_slave_verific.sby    # concurrent SVA (Verific)
-sby -f formal/axi4_mem_slave_oss.sby        # open-source front-end
-
-# debug lab
-make bug_list ; make bug BUG=04 ; make smoke ; make bug_revert
+make first WORD=12345678 MASK=1
+make first WORD=12345678 MASK=3
 ```
 
-## Verification status: what has actually been run
+The first run flips one bit and recovers `12345678`. The second flips two bits. Look for `uncorrectable=1` and discard the returned data. Open `sim_out/portfolio/first/first.vcd` to inspect the signals.
 
-The repository was built and checked in a Linux container **without a Questa license**. Each item below states exactly how far it was verified.
+## Build, verify and debug
 
-| Item | How it was verified | Result |
-|---|---|---|
-| RTL lint | Verilator 5.020 `-Wall`, 3 parameter sets | clean |
-| RTL synthesis | Yosys 0.33 | clean, no latches |
-| Smoke TB + protocol checker + white-box SVA | Verilator 5.020 `--timing --assert`, 5 seeds | **PASS**, 622 checks/run |
-| Formal: slave protocol properties | ABC `bmc3`, 20 cycles; then ABC `pdr` | **no CEX; proved unbounded (PDR, 118 s)** |
-| Formal: end-to-end data integrity (symbolic address) | ABC `bmc3` | **no CEX up to 13 cycles** |
-| Formal: concurrent-SVA flow (Verific) | slang compile only | not run: needs Tabby CAD |
-| UVM environment (agent, env, RAL, 8 sequences, 17 tests) | **slang full elaboration** vs. Accellera UVM | 0 errors. **Not simulated** (no UVM simulator available) |
-| Regression runner + triage | end-to-end with a fake simulator (PASS / FAIL / assertion-only FAIL) | works; 25 failures → 2 clusters |
-| Coverage advisor | sample `vcover`-format report | works |
-| Debug lab | each RTL bug applied + smoke run | 10/12 RTL bugs caught by smoke (09 and 15 explained in docs/08); TB-bug patches apply and compile |
-| AI LLM layer (`--llm`) | code path not exercised (no API key in the build environment) | offline fallback tested |
-
-**Your first Questa run is the real UVM bring-up.** Expect a few fixes; docs/08 explains how to approach them. Real bugs found while building this (TB race, static lifetime, formal harness aliasing, a too-weak assertion) are written up in docs/04 and docs/08.
-
-## Repository map
-
-```
-rtl/            synthesizable RTL + file list + lint waivers
-sva/            protocol checker (black box), white-box SVA, bind
-formal/         OSS harness (immediate asserts) + Verific top (concurrent SVA) + .sby
-tb/smoke/       directed non-UVM TB (any simulator)
-tb/uvm/         agent / env (scoreboard, coverage, RAL) / seq / test / top
-regression/     suites (smoke, nightly, full, cdg)
-scripts/        regress.py, sv_check.py, signoff_report.py
-ai/             triage, coverage advisor, CDG loop, spec->plan, prompts, llm.py
-debug_lab/      16 bug patches, catalog, solutions, inject.py
-signoff/        checklist, waivers, coverage exclusions
-sim/questa/     wave.do
-docs/           00-10
+```bash
+make design                           # Simulate and synthesize four reference circuits
+make practice                         # Create your own draft once
+make try STEP=1                       # Check your draft, initially fails by design
+make portfolio                        # Three companion IPs, three seeds and ECC proof
+make axis_packet_mux SEEDS=7 WAVES=1  # Replay one seed with a waveform
+make debug_demo LAB=async_fifo        # Reproduce a specific fault in an isolated copy
+make smoke SEED=1                     # Original AXI4 smoke test
 ```
 
-## CV bullets (use them once you have run and extended the project yourself)
+The companion regression uses Verilator and Yosys. For a waveform, select one seed because later runs reuse the same filename. `make clean` removes simulation output and temporary debug copies. Personal drafts in `practice/` survive. The AXI4 RTL, file lists, testbenches and original Make targets retain their root paths.
 
-- Specified, designed and verified an **AXI4 slave memory IP** (INCR/WRAP/FIXED bursts up to 256 beats, narrow/unaligned transfers, outstanding transactions, error responses, CSR block) from spec to sign-off.
-- Built a **UVM environment for Questa**: a pipelined multi-channel master agent, a scoreboard with a per-byte history window for correct checking of concurrent read/write hazards, a **RAL model** with explicit prediction, 6 covergroups, and knob-driven constrained-random stimulus.
-- Wrote a reusable **SVA AXI4 protocol checker** (35 rules, 11 covers) plus 19 white-box assertions via bind; **proved the slave protocol properties unbounded** (ABC PDR) and bounded-checked end-to-end data integrity with a symbolic-address formal harness.
-- Developed a **Python regression and triage flow**: parallel Questa runs, coverage merge, failure-signature clustering, and a **coverage-directed generation loop** that tunes stimulus knobs from coverage holes, with an optional LLM layer for root-cause hypotheses.
-- Created a **debug lab of 16 RTL and testbench bugs** with a documented debug methodology; used it to measure which checks catch which bug classes.
+## Verification evidence
 
-## License
+Local baseline with Verilator 5.032 and Yosys 0.52. Companion seeds were 1, 7 and 1234. These counts describe specific checks, not a coverage percentage.
 
-MIT, see [LICENSE](LICENSE).
+| Scope | Observed result |
+|---|---|
+| RTL exercises | Four reference exercises passed, including all 256 byte values |
+| SECDED | 36 clean, 1,404 single-bit and 26,676 double-bit cases per seed. Yosys SAT proved the stated fault model |
+| Stream mux | 3,193 / 3,189 / 3,204 output beats checked respectively, with nine outstanding beats flushed by reset per seed |
+| Async FIFO | All 12 clock and seed combinations passed, including full reset and simultaneous transfers |
+| Companion IPs | RTL lint, synthesis and structural checks passed. All three injected faults triggered their intended diagnostics |
+| AXI4 | Lint and seed 1 smoke passed with 622 checks. See the [original verification record](AXI4.md) for earlier runs |
+| Class-based benches | pyslang 12.2.0 elaborated the SECDED class bench and AXI4 UVM environment. Questa simulation remains open |
+
+The open-source checks do not establish target timing, physical CDC closure or full functional coverage. Keep your own [engineering record](learning/journal.md) when extending the designs.
+
+[MIT license](LICENSE)

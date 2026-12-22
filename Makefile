@@ -11,6 +11,7 @@
 #  make gui TEST=...                      make ai_selftest  AI tooling self-tests
 #
 #  Debug lab:   make bug BUG=03   |  make bug_list  |  make bug_revert
+#  Portfolio: make design | make practice | make first | make portfolio | make debug_demo LAB=secded
 #  Help:        make help
 # =============================================================================
 SHELL     := /bin/bash
@@ -60,7 +61,7 @@ VSIM_OPTS := -sv_seed $(SEED) +UVM_TESTNAME=$(TEST) +UVM_VERBOSITY=$(VERB) +UVM_
         bug bug_list bug_revert ai_selftest clean
 
 help:
-	@sed -n '2,14p' $(PROJ_ROOT)/Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '2,15p' $(PROJ_ROOT)/Makefile | sed 's/^# \{0,1\}//'
 
 # =============================================================================
 # Questa flow
@@ -152,3 +153,34 @@ clean:
 	@test -n "$(PROJ_ROOT)" && test -f "$(PROJ_ROOT)/Makefile" || (echo "refusing to clean: PROJ_ROOT not set"; exit 1)
 	rm -rf "$(PROJ_ROOT)/sim_out" "$(PROJ_ROOT)/regress_out" $(PROJ_ROOT)/formal/axi4_mem_slave_oss_* \
 	  $(PROJ_ROOT)/formal/axi4_mem_slave_verific_* transcript vsim.wlf *.vcd
+
+# Independent labs and regression for the three companion IPs.
+.PHONY: first portfolio secded axis_packet_mux async_fifo ecc_proof debug_demo
+first portfolio secded axis_packet_mux async_fifo:
+	$(MAKE) -C projects $(if $(filter portfolio,$@),all,$@)
+
+ecc_proof:
+	$(MAKE) -C projects formal
+
+debug_demo:
+	python3 learning/debug.py $(or $(LAB),secded)
+
+# Practice files survive make clean. "make practice" never overwrites a draft.
+STEP ?= 0
+DESIGN_SRC := learning/design/reference.sv
+DESIGN_OUT := $(PROJ_ROOT)/sim_out/design
+.PHONY: practice try design
+practice:
+	@mkdir -p practice
+	@test -e practice/my_rtl.sv || cp learning/design/starter.sv practice/my_rtl.sv
+	@echo 'Edit practice/my_rtl.sv and run make try STEP=1'
+
+try: DESIGN_SRC := practice/my_rtl.sv
+try: DESIGN_OUT := $(PROJ_ROOT)/sim_out/practice
+try: practice
+design try:
+	@mkdir -p $(DESIGN_OUT)
+	verilator --binary --timing --trace -j 2 --top-module tb_design \
+	  --Mdir $(DESIGN_OUT) $(DESIGN_SRC) learning/design/tb_design.sv
+	cd $(DESIGN_OUT) && ./Vtb_design +step=$(STEP)
+	yosys -ql $(DESIGN_OUT)/synth.log -p 'read_verilog -sv $(DESIGN_SRC); synth; check -assert; stat'
