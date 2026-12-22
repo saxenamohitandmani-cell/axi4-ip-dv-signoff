@@ -34,6 +34,8 @@ jobs:
           git clone --depth 1 https://github.com/accellera-official/uvm-core.git /tmp/uvm-core
       - name: Full SV/UVM elaboration (slang)
         run: make sv_check UVM_SRC=/tmp/uvm-core/src
+      - name: Elaborate constrained-random SECDED bench
+        run: python3 scripts/sv_check.py --filelist projects/secded/tb/classes.f --top tb_classes
 
   tooling:
     runs-on: ubuntu-24.04
@@ -46,3 +48,23 @@ jobs:
         run: make ai_selftest
       - name: Regression runner dry run
         run: python3 scripts/regress.py --suite nightly --dry-run --no-compile --out /tmp/regress_out > /dev/null
+
+  portfolio:
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Install the lab toolchain
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git make g++ python3 verilator yosys yosys-abc
+      - uses: actions/checkout@v4
+      - name: Exercise reference RTL and the introductory fault example
+        run: |
+          make design
+          make first MASK=1
+          make first MASK=3
+      - name: Lint, synthesize, simulate three seeds and prove the ECC contract
+        run: make portfolio
