@@ -1,6 +1,6 @@
 # Digital design & verification · SystemVerilog portfolio
 
-[Start here](learning/README.md) · [Write your first RTL](learning/design/README.md) · [Debug a failure](learning/verification.md) · [Interview practice](learning/interview.md) · [AXI4 project](AXI4.md)
+[Start here](learning/README.md) · [Write your first RTL](learning/design/README.md) · [Debug a failure](learning/verification.md) · [Interview practice](learning/interview.md) · [AXI4 project](AXI4.md) · [UVM guide and labs](learning/uvm/README.md)
 
 Four hardware projects explore how to design a circuit, test its contract and explain the evidence. The [RTL workbook](learning/design/README.md) begins with an eight-bit parity circuit and ends with a packet state machine. Each project connects a design decision to a failure you can reproduce.
 

@@ -1,6 +1,6 @@
 # From a circuit sketch to a verification plan
 
-[Portfolio](../README.md) · [RTL workbook](design/README.md) · [DV workbook](verification.md) · [Interview practice](interview.md) · [Lab journal](journal.md)
+[Portfolio](../README.md) · [RTL workbook](design/README.md) · [DV workbook](verification.md) · [Interview practice](interview.md) · [Lab journal](journal.md) · [UVM guide and labs](uvm/README.md)
 
 Start with one bit. **RTL** describes the hardware that transforms and stores bits. **Design verification (DV)** asks what the hardware must do, creates inputs and checks the observed results against that expectation. You will do both jobs in every lab.
 

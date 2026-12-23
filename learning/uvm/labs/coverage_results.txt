@@ -1,0 +1,20 @@
+01_factory_normal.csv cumulative 2 of 12
+02_wait_normal.csv cumulative 2 of 12
+03_handles_normal.csv cumulative 2 of 12
+04_fifo_normal.csv cumulative 7 of 12
+05_ral_normal.csv cumulative 7 of 12
+06_w1c_normal.csv cumulative 9 of 12
+07_closure_normal.csv cumulative 12 of 12
+CTRL R 0 hits 5
+CTRL W 0 hits 5
+FIFO R 0 hits 2
+FIFO W 0 hits 2
+FIFO R 1 hits 1
+FIFO W 1 hits 1
+COUNT R 0 hits 3
+COUNT W 1 hits 1
+FLAGS R 0 hits 2
+FLAGS W 0 hits 1
+OTHER R 1 hits 1
+OTHER W 1 hits 1
+Transfers 25 of which rejected 5

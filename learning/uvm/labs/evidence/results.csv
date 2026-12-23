@@ -1,0 +1,15 @@
+lab,case,variant,accepted,warning_count,error_count,error_ids,matches_expectation
+1,factory,normal,2,2,0,,True
+1,factory,fault,2,2,1,FACTORY,True
+2,wait,normal,2,2,0,,True
+2,wait,fault,2,2,1,APB_HOLD,True
+3,handles,normal,3,2,0,,True
+3,handles,fault,3,2,1,ALIAS,True
+4,fifo,normal,8,2,0,,True
+4,fifo,fault,8,2,1,READBACK,True
+5,ral,normal,2,2,0,,True
+5,ral,fault,2,2,2,"READBACK,RAL_DATA",True
+6,w1c,normal,3,2,0,,True
+6,w1c,fault,3,2,1,READBACK,True
+7,closure,normal,5,2,0,,True
+7,closure,fault,5,2,1,BUS_ERR,True

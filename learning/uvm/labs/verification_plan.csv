@@ -1,0 +1,8 @@
+Lab,Requirement,Checks,Expected fault IDs,Normal completions,Normal evidence,Fault evidence,Next extension
+1,Specialized sequence supplies A5,Check generated signature separately from stored value,FACTORY,2,evidence/01_factory_normal.log,evidence/01_factory_fault.log,Instance-specific overrides
+2,Hold write data from setup through completion,Compare access controls and write data with setup,APB_HOLD,2,evidence/02_wait_normal.log,evidence/02_wait_fault.log,Long variable waits
+3,Preserve distinct historical observations,Check handle identity and past write data,ALIAS,3,evidence/03_handles_normal.log,evidence/03_handles_fault.log,Nested mutable payloads
+4,Return FIFO data in accepted order and reject full or empty operations,"Queue model, error status and final count",READBACK,8,evidence/04_fifo_normal.log,evidence/04_fifo_fault.log,Random wraparound and reset
+5,CTRL preserves all writable bits,Independent bus model and expected RAL read,"READBACK,RAL_DATA",2,evidence/05_ral_normal.log,evidence/05_ral_fault.log,Explicit prediction with another initiator
+6,Writing one clears a flag,Model flags using the complement of the mask,READBACK,3,evidence/06_w1c_normal.log,evidence/06_w1c_fault.log,Concurrent hardware set priority
+7,Reject COUNT writes and unmapped accesses,Check error status and readbacks,BUS_ERR,5,evidence/07_closure_normal.log,evidence/07_closure_fault.log,Address alias across all decode bits

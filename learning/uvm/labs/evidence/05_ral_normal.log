@@ -1,0 +1,57 @@
+UVM_INFO <UVM_HOME>/src/base/uvm_root.svh(457) @ 0: reporter [UVM/RELNOTES] 
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  This implementation of the UVM Library deviates from the 1800.2-2020
+  standard.  See the DEVIATIONS.md file contained in the release
+  for more details.
+
+----------------------------------------------------------------
+Accellera:1800.2:UVM:2020.3.2
+
+All copyright owners for this kit are listed in NOTICE.txt
+All Rights Reserved Worldwide
+----------------------------------------------------------------
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+UVM_WARNING <UVM_HOME>/src/base/uvm_test_runner.svh(207) @ 0: reporter [NO_DPI_USED] We are thinking of removing support for UVM_NO_DPI.  Please try this test without it and evaluate the impact
+UVM_INFO @ 0: reporter [RNTST] Running test learning_test...
+UVM_INFO <UVM_HOME>/src/base/uvm_traversal.svh(345) @ 0: reporter [UVM/COMP/NAMECHECK] This implementation of the component name checks requires DPI to be enabled
+UVM_WARNING <UVM_HOME>/src/base/uvm_traversal.svh(314) @ 0: reporter [NO_VISIT_CHECK] Because UVM_REGEX_NO_DPI is defined, no uvm component name constraints will be checked
+PIN,5,0,0,0,0,00,00000000,00000000,0,0
+PIN,15,0,0,0,0,00,00000000,00000000,0,0
+PIN,25,0,0,0,0,00,00000000,00000000,0,0
+PIN,35,1,0,0,0,00,00000000,00000000,0,0
+PIN,45,1,1,0,1,00,000000d6,00000000,0,0
+PIN,55,1,1,1,1,00,000000d6,00000000,0,0
+UVM_INFO checks.svh(35) @ 65000: uvm_test_top.env.sb [OBS] idx=1 wr=1 a=00 w=000000d6 r=00000000 err=0 wait=1
+PIN,65,1,1,1,1,00,000000d6,00000000,1,0
+PIN,75,1,0,0,1,00,000000d6,00000000,0,0
+PIN,85,1,1,0,0,00,00000000,00000000,0,0
+PIN,95,1,1,1,0,00,00000000,00000000,0,0
+UVM_INFO checks.svh(35) @ 105000: uvm_test_top.env.sb [OBS] idx=2 wr=0 a=00 w=00000000 r=000000d6 err=0 wait=1
+PIN,105,1,1,1,0,00,00000000,000000d6,1,0
+UVM_INFO scenarios.svh(89) @ 110000: uvm_test_top [RAL] read=000000d6 mirror=000000d6
+UVM_INFO checks.svh(41) @ 110000: uvm_test_top.env.sb [TRAFFIC] writes=1 reads=1 rejected=0
+UVM_INFO <UVM_HOME>/src/base/uvm_report_server.svh(1009) @ 110000: reporter [UVM/REPORT/SERVER] 
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :    7
+UVM_WARNING :    2
+UVM_ERROR :    0
+UVM_FATAL :    0
+** Report counts by id
+[NO_DPI_USED]     1
+[NO_VISIT_CHECK]     1
+[OBS]     2
+[RAL]     1
+[RNTST]     1
+[TRAFFIC]     1
+[UVM/COMP/NAMECHECK]     1
+[UVM/RELNOTES]     1
+
+- <UVM_HOME>/src/base/uvm_test_runner.svh:297: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 110ns; walltime 0.090 s; speed 1.222 us/s
+- Verilator: cpu 0.090 s on 1 threads; allocated 18 MB
